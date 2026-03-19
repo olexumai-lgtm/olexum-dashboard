@@ -1,0 +1,67 @@
+# Olexum Dashboard TODO
+
+- [x] Basic dashboard layout with dark theme
+- [x] Hero revenue metric component
+- [x] Metric cards (Total Calls, Appointments Booked, Avg Duration)
+- [x] Call volume chart (Recharts)
+- [x] Revenue chart (Recharts)
+- [x] Peak call hours visualization
+- [x] Dashboard header with Olexum logo
+- [x] Remove answer rate section
+- [x] Remove call breakdown donut section
+- [x] Remove recent activity section
+- [x] Remove upcoming appointments section
+- [x] Update logo to actual Olexum chrome PNG
+- [x] Refine UI to match olexum.solutions aesthetic
+- [x] Multi-client URL routing (/:slug pattern)
+- [x] Client registry system (clients.ts)
+- [x] Client index/landing page
+- [x] Client Not Found error page
+- [x] Upgrade to web-db-user for backend
+- [x] Store GHL API token and Location ID as env vars
+- [x] Validate GHL token via vitest
+- [x] Build GHL API service module (server/ghl.ts)
+- [x] Build tRPC dashboard router
+- [x] Connect frontend to tRPC backend for live data
+- [x] Mock data fallback when API unavailable
+- [x] Live/Demo indicator in header
+- [x] Graceful handling of Voice AI 404 (feature not enabled)
+- [x] Dashboard metrics vitest (live API integration test)
+- [x] All tests passing (4/4)
+- [x] Fix Voice AI call logs endpoint path (/voice-ai/dashboard/call-logs)
+- [x] Update call log field mapping to match actual API response
+- [x] Update pagination to use pageSize instead of totalPages
+- [x] Remove mock client entries (Prestige Med Spa, Summit Dental, Elite Chiropractic)
+- [x] Add real Olexum AI sub-account as client entry
+- [x] Remove mock data generator file
+- [x] Update client index page to show only real clients
+- [x] Show monthly data only (remove date range toggle, hardcode 30 days)
+- [x] Explain password protection approach
+- [x] Store client configs in database instead of static file
+- [x] Explain client setup process for current client
+- [x] Make logo appear bigger without breaking layout
+- [x] Make logo even larger (still no layout breakage)
+- [x] Add Nirvana Day Spa client to database (/nirvana-day-spa)
+- [x] Filter Nirvana Day Spa data to only pull from "NIRVANA LIVE" agent
+- [x] Replace "Appointments Booked" with "SMS Sent"
+- [x] Include specific SMS action breakdown (booking link, callback, text only line, voicemail)
+- [x] Add agentId column to clients table in DB schema
+- [x] Add accessCode column to clients table in DB schema
+- [x] Push DB migration
+- [x] Rewrite GHL service: filter by agentId, count SMS sent, extract action breakdown
+- [x] Replace Appointments Booked with SMS Sent metric
+- [x] Add SMS Action Breakdown section alongside Peak Call Hours
+- [x] Separate Callback/Voicemail from SMS actions in the UI
+- [x] Build PIN-based access protection (backend validation + frontend gate)
+- [x] Update Nirvana Day Spa DB record with agentId
+- [x] Comprehensive testing and polish for production
+- [x] Create final client setup instructions
+- [x] Fix inaccurate call count (500 vs expected 260) — date filtering issue (GHL API ignores date params; added client-side filtering)
+- [x] Nirvana: remove "completed appointments" subtitle, calculate revenue as 30% of booking links × avg revenue
+- [x] Remove missed calls from call volume chart (all calls answered)
+- [x] Fix revenue chart to use booking-link-based calculation for external CRM clients
+- [x] Redesign hero revenue section — more compact, combine with other metrics, less wasted space
+- [x] Fix revenue chart date range (now uses per-call booking link dates, covers full 30 days)
+- [x] Differentiate non-integrated (booking links) vs integrated (direct calendar bookings) client layouts
+- [x] Remove revenue chart for non-integrated clients (booking link SMS only started Feb 11 in GHL data — not a code bug)
+- [x] Re-add revenue chart for non-integrated clients; count "appointment booked" SMS as booking links too

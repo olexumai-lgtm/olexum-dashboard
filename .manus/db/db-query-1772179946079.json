@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE clients SET agentId = '691a72e56ad95504c62cdad0' WHERE slug = 'nirvana-day-spa';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user tAiJzDAJ86YYP2Q.root --database AS3KnxvbXrvCSZGxdwtre5 --execute UPDATE clients SET agentId = '691a72e56ad95504c62cdad0' WHERE slug = 'nirvana-day-spa';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 189
+}

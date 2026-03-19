@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO clients (slug, clientName, ghlLocationId, ghlApiToken, avgRevenuePerAppointment, timezone, isActive) VALUES ('nirvana-day-spa', 'Nirvana Day Spa', 'MhTvH5jbzB1ArvquLoR6', 'pit-e0994664-3073-4dce-84e9-9a48bdae2ece', 175, 'America/Denver', 1);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user tAiJzDAJ86YYP2Q.root --database AS3KnxvbXrvCSZGxdwtre5 --execute INSERT INTO clients (slug, clientName, ghlLocationId, ghlApiToken, avgRevenuePerAppointment, timezone, isActive) VALUES ('nirvana-day-spa', 'Nirvana Day Spa', 'MhTvH5jbzB1ArvquLoR6', 'pit-e0994664-3073-4dce-84e9-9a48bdae2ece', 175, 'America/Denver', 1);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 186
+}

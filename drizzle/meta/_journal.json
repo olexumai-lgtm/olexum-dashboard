@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1772138816387,
+      "tag": "0000_sleepy_synch",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1772140756896,
+      "tag": "0001_lame_jigsaw",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1772179938501,
+      "tag": "0002_young_boomer",
+      "breakpoints": true
+    }
+  ]
+}
