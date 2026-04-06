@@ -62,7 +62,7 @@ function DashboardGate({ slug }: { slug: string }) {
     return (
       <div className="min-h-screen bg-[#050505] flex items-center justify-center">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center">
-          <img src={LOGO_URL} alt="Olexum" className="h-8 w-auto mx-auto mb-6 opacity-50" />
+          <img src={LOGO_URL} alt="Olexum" className="h-24 w-auto mx-auto mb-6 opacity-50" />
           <Loader2 size={24} className="animate-spin text-[#00ff88]/50 mx-auto mb-3" />
           <p className="text-sm text-white/25">Verifying access...</p>
         </motion.div>
@@ -147,7 +147,7 @@ function DashboardContent({ clientSlug }: { clientSlug: string }) {
     return (
       <div className="min-h-screen bg-[#050505] flex items-center justify-center">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center">
-          <img src={LOGO_URL} alt="Olexum" className="h-8 w-auto mx-auto mb-6 opacity-50" />
+          <img src={LOGO_URL} alt="Olexum" className="h-24 w-auto mx-auto mb-6 opacity-50" />
           <Loader2 size={24} className="animate-spin text-[#00ff88]/50 mx-auto mb-3" />
           <p className="text-sm text-white/25">Loading dashboard data...</p>
         </motion.div>
@@ -226,7 +226,7 @@ function DashboardContent({ clientSlug }: { clientSlug: string }) {
             <div className="relative z-10">
               <div className="flex items-start justify-between mb-3">
                 <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-white/30">
-                  Est. Revenue
+                  Revenue Generated
                 </span>
                 <TrendingUp size={16} className="text-[#00ff88]/70" />
               </div>
@@ -274,12 +274,7 @@ function DashboardContent({ clientSlug }: { clientSlug: string }) {
             <div className="glow-green text-3xl font-bold tabular-nums mb-1">
               {formatNumber(metrics.smsSent)}
             </div>
-            <p className="text-xs text-white/25">
-              {isNonIntegrated
-                ? `${metrics.smsBreakdown.bookingLink} booking links`
-                : `${metrics.smsBreakdown.bookingLink} booking links`
-              }
-            </p>
+            <p className="text-xs text-white/25">Last 30 days</p>
           </motion.div>
 
           {/* 4th card: differs by client type */}
@@ -293,7 +288,7 @@ function DashboardContent({ clientSlug }: { clientSlug: string }) {
             >
               <div className="flex items-start justify-between mb-3">
                 <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-white/30">
-                  Est. Bookings
+                  Set Bookings
                 </span>
                 <Link2 size={16} className="text-[#a78bfa]/70" />
               </div>
@@ -358,7 +353,7 @@ function DashboardContent({ clientSlug }: { clientSlug: string }) {
         >
           <div className="flex items-center gap-3">
             <img src={LOGO_URL} alt="Olexum" className="h-4 w-auto opacity-40" />
-            <span className="text-[11px] text-white/15">AI Voice Agent Revenue Recovery</span>
+            <span className="text-[11px] text-white/15">MedFlow Performance</span>
           </div>
           <span className="text-[10px] text-white/10">
             Live data from GoHighLevel

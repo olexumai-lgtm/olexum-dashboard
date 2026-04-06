@@ -36,7 +36,7 @@ export default function DashboardHeader({ client, lastUpdated, onRefresh, isLoad
         <div className="w-px h-9 bg-white/[0.08]" />
         <div>
           <h1 className="text-base font-semibold text-white/90 leading-tight">{client.clientName}</h1>
-          <p className="text-[11px] text-white/25 tracking-wide">AI Voice Agent Performance</p>
+          <p className="text-[11px] text-white/25 tracking-wide">MedFlow Performance</p>
         </div>
       </div>
 
