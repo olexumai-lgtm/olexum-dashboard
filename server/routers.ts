@@ -1,10 +1,15 @@
 import { COOKIE_NAME } from "@shared/const";
+import { eq, and, count } from "drizzle-orm";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import { computeDashboardMetrics } from "./ghl";
+import { computeCallMetrics } from "./ghl";
 import { getClientBySlug, getAllClients, createClient, updateClientBySlug, deleteClientBySlug } from "./db";
+import { getChargesDb } from "./chargesDb";
+import { charges } from "./schema";
+
+const RATE_PER_BOOKING = 20; // $20 flat rate per booking
 
 export const appRouter = router({
   system: systemRouter,
@@ -48,9 +53,9 @@ export const appRouter = router({
       }),
 
     /**
-     * Fetch live dashboard metrics from GHL for a specific client.
-     * Looks up the client by slug in the database, then uses their
-     * per-client API token and location ID to fetch data.
+     * Fetch dashboard metrics.
+     * - Call/SMS metrics come from the GHL API (live).
+     * - Appointment/billing metrics come from the Postgres charges table.
      */
     getMetrics: publicProcedure
       .input(
@@ -65,21 +70,26 @@ export const appRouter = router({
           throw new Error(`Client not found: ${input.slug}`);
         }
 
-        try {
-          const result = await computeDashboardMetrics(
+        // Fetch call metrics from GHL and charges metrics from Postgres in parallel
+        const [callData, chargesData] = await Promise.all([
+          computeCallMetrics(
             {
               apiToken: client.ghlApiToken,
               locationId: client.ghlLocationId,
               agentId: client.agentId,
             },
-            client.avgRevenuePerAppointment,
             input.days
-          );
-          return result;
-        } catch (error) {
-          console.error(`[Dashboard] Failed to fetch GHL metrics for ${input.slug}:`, error);
-          throw new Error("Failed to fetch dashboard data from GoHighLevel");
-        }
+          ),
+          getChargesMetrics(client.ghlLocationId),
+        ]);
+
+        return {
+          metrics: {
+            ...callData.callMetrics,
+            ...chargesData,
+          },
+          lastUpdated: callData.lastUpdated,
+        };
       }),
   }),
 
@@ -114,7 +124,6 @@ export const appRouter = router({
           avgRevenuePerAppointment: client.avgRevenuePerAppointment,
           timezone: client.timezone,
           isActive: client.isActive,
-          useExternalCRM: !!client.agentId,
         };
       }),
 
@@ -172,3 +181,48 @@ export const appRouter = router({
 });
 
 export type AppRouter = typeof appRouter;
+
+// ─── Charges Helpers ────────────────────────────────────────────────
+
+interface ChargesMetrics {
+  totalAppointmentsBooked: number;
+  currentUnbilledAppointments: number;
+  totalCurrentBill: number;
+}
+
+/**
+ * Query the Postgres charges table for a given location's billing metrics.
+ */
+async function getChargesMetrics(locationId: string): Promise<ChargesMetrics> {
+  const db = getChargesDb();
+  if (!db) {
+    console.warn("[Charges] Database not available — returning zeroes");
+    return { totalAppointmentsBooked: 0, currentUnbilledAppointments: 0, totalCurrentBill: 0 };
+  }
+
+  const [totalResult, unbilledResult] = await Promise.all([
+    db
+      .select({ value: count() })
+      .from(charges)
+      .where(eq(charges.locationId, locationId)),
+    db
+      .select({ value: count() })
+      .from(charges)
+      .where(
+        and(
+          eq(charges.locationId, locationId),
+          eq(charges.status, "tallied")
+        )
+      ),
+  ]);
+
+  const totalAppointmentsBooked = totalResult[0]?.value ?? 0;
+  const currentUnbilledAppointments = unbilledResult[0]?.value ?? 0;
+  const totalCurrentBill = currentUnbilledAppointments * RATE_PER_BOOKING;
+
+  console.log(
+    `[Charges] Location ${locationId}: ${totalAppointmentsBooked} total, ${currentUnbilledAppointments} unbilled, $${totalCurrentBill} bill`
+  );
+
+  return { totalAppointmentsBooked, currentUnbilledAppointments, totalCurrentBill };
+}

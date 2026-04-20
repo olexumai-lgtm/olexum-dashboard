@@ -1,10 +1,9 @@
 import { motion } from "framer-motion";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import type { DashboardMetrics } from "@/lib/types";
 import { getShortDate, formatCurrency } from "@/lib/formatters";
 
 interface RevenueChartProps {
-  data: DashboardMetrics["revenueByDay"];
+  data: { date: string; revenue: number }[];
 }
 
 function CustomTooltip({ active, payload, label }: any) {
@@ -22,7 +21,7 @@ function CustomTooltip({ active, payload, label }: any) {
 }
 
 export default function RevenueChart({ data }: RevenueChartProps) {
-  const chartData = data.map(d => ({
+  const chartData = data.map((d: { date: string; revenue: number }) => ({
     date: getShortDate(d.date),
     Revenue: d.revenue,
   }));

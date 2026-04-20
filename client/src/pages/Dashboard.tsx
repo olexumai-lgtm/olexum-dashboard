@@ -1,26 +1,17 @@
 /**
  * Olexum Client Dashboard
- * 
- * Design: Solid dark surfaces, minimal borders, clean typography
- * Matches olexum.solutions aesthetic — pure black bg, subtle borders, green accents
- * Font: Outfit (300-800)
- * 
+ *
  * Route: /:slug — resolves client from URL slug via database
- * Data: Fetches live metrics from GHL via tRPC backend
+ * Data: Call/SMS metrics from GHL, appointment/billing from Postgres charges table
  * Access: PIN-based protection per client
- * 
- * Two client types:
- * - Non-integrated (useExternalCRM=true): booking links, estimated revenue from 30% conversion
- * - Integrated (useExternalCRM=false): direct calendar bookings, actual appointment data
  */
 
 import { useState, useMemo, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Phone, MessageSquare, Clock, TrendingUp, DollarSign, CalendarCheck, Link2, Loader2, AlertTriangle, RefreshCw } from "lucide-react";
+import { Phone, MessageSquare, Clock, DollarSign, CalendarCheck, Loader2, AlertTriangle, RefreshCw, CalendarRange } from "lucide-react";
 import { useParams, useLocation } from "wouter";
 import DashboardHeader from "@/components/DashboardHeader";
 import CallsChart from "@/components/CallsChart";
-import RevenueChart from "@/components/RevenueChart";
 import TopCallHours from "@/components/TopCallHours";
 import SMSBreakdown from "@/components/SMSBreakdown";
 import PinGate from "@/components/PinGate";
@@ -99,7 +90,7 @@ function ClientNotFound({ slug }: { slug: string }) {
         <img src={LOGO_URL} alt="Olexum" className="h-8 w-auto mx-auto mb-8 opacity-50" />
         <h1 className="text-2xl font-semibold text-white/80 mb-3">Dashboard Not Found</h1>
         <p className="text-sm text-white/30 mb-6 leading-relaxed">
-          No client dashboard exists for <span className="text-white/50 font-medium">"{slug}"</span>. 
+          No client dashboard exists for <span className="text-white/50 font-medium">"{slug}"</span>.
           Please check the URL or contact your Olexum representative.
         </p>
         <button
@@ -122,7 +113,7 @@ function DashboardContent({ clientSlug }: { clientSlug: string }) {
     { refetchOnWindowFocus: false }
   );
 
-  // Fetch live metrics from GHL via tRPC
+  // Fetch metrics (GHL calls + Postgres charges)
   const queryInput = useMemo(() => ({
     slug: clientSlug,
     days,
@@ -174,7 +165,7 @@ function DashboardContent({ clientSlug }: { clientSlug: string }) {
           <AlertTriangle size={32} className="text-yellow-500/60 mx-auto mb-4" />
           <h1 className="text-xl font-semibold text-white/80 mb-3">Unable to Load Data</h1>
           <p className="text-sm text-white/30 mb-6 leading-relaxed">
-            Could not connect to GoHighLevel. This may be a temporary issue.
+            Could not fetch dashboard data. This may be a temporary issue.
           </p>
           <button
             onClick={handleRefresh}
@@ -190,7 +181,6 @@ function DashboardContent({ clientSlug }: { clientSlug: string }) {
   }
 
   const { metrics, lastUpdated } = liveData;
-  const isNonIntegrated = clientData.useExternalCRM;
 
   const clientConfig = {
     clientId: clientSlug,
@@ -210,9 +200,9 @@ function DashboardContent({ clientSlug }: { clientSlug: string }) {
           isLive={true}
         />
 
-        {/* Top Metrics Row — all key numbers in one compact strip */}
+        {/* Top Metrics Row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
-          {/* Revenue — always first, always prominent */}
+          {/* Total Current Bill — hero position */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -226,15 +216,15 @@ function DashboardContent({ clientSlug }: { clientSlug: string }) {
             <div className="relative z-10">
               <div className="flex items-start justify-between mb-3">
                 <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-white/30">
-                  Est. Revenue
+                  Total Current Bill
                 </span>
-                <TrendingUp size={16} className="text-[#00ff88]/70" />
+                <DollarSign size={16} className="text-[#00ff88]/70" />
               </div>
               <div className="glow-green text-3xl font-bold tabular-nums mb-1">
-                {formatCurrency(metrics.estimatedRevenue)}
+                {formatCurrency(metrics.totalCurrentBill)}
               </div>
               <p className="text-xs text-white/25">
-                {formatCurrency(clientData.avgRevenuePerAppointment)} avg / appt
+                {formatNumber(metrics.currentUnbilledAppointments)} unbilled &times; $20
               </p>
             </div>
           </motion.div>
@@ -275,53 +265,30 @@ function DashboardContent({ clientSlug }: { clientSlug: string }) {
               {formatNumber(metrics.smsSent)}
             </div>
             <p className="text-xs text-white/25">
-              {isNonIntegrated
-                ? `${metrics.smsBreakdown.bookingLink} booking links`
-                : `${metrics.smsBreakdown.bookingLink} booking links`
-              }
+              {metrics.smsBreakdown.bookingLink} booking links
             </p>
           </motion.div>
 
-          {/* 4th card: differs by client type */}
-          {isNonIntegrated ? (
-            /* Non-integrated: Booking Link Conversions */
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.24, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="dash-card p-5 relative overflow-hidden"
-            >
-              <div className="flex items-start justify-between mb-3">
-                <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-white/30">
-                  Est. Bookings
-                </span>
-                <Link2 size={16} className="text-[#a78bfa]/70" />
-              </div>
-              <div className="text-3xl font-bold tabular-nums mb-1 text-white/90">
-                ~{Math.round(metrics.smsBreakdown.bookingLink * 0.3)}
-              </div>
-              <p className="text-xs text-white/25">30% of {metrics.smsBreakdown.bookingLink} links sent</p>
-            </motion.div>
-          ) : (
-            /* Integrated: Appointments Completed */
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.24, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="dash-card p-5 relative overflow-hidden"
-            >
-              <div className="flex items-start justify-between mb-3">
-                <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-white/30">
-                  Appts Booked
-                </span>
-                <CalendarCheck size={16} className="text-[#a78bfa]/70" />
-              </div>
-              <div className="text-3xl font-bold tabular-nums mb-1 text-white/90">
-                {formatNumber(metrics.appointmentsCompleted)}
-              </div>
-              <p className="text-xs text-white/25">Confirmed appointments</p>
-            </motion.div>
-          )}
+          {/* Total Appointments Booked */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.24, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="dash-card p-5 relative overflow-hidden"
+          >
+            <div className="flex items-start justify-between mb-3">
+              <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-white/30">
+                Appts Booked
+              </span>
+              <CalendarCheck size={16} className="text-[#a78bfa]/70" />
+            </div>
+            <div className="text-3xl font-bold tabular-nums mb-1 text-white/90">
+              {formatNumber(metrics.totalAppointmentsBooked)}
+            </div>
+            <p className="text-xs text-white/25">
+              {formatNumber(metrics.currentUnbilledAppointments)} currently unbilled
+            </p>
+          </motion.div>
         </div>
 
         {/* Avg Call Duration — small inline stat */}
@@ -340,12 +307,11 @@ function DashboardContent({ clientSlug }: { clientSlug: string }) {
         {/* Charts Row */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
           <CallsChart data={metrics.callsByDay} />
-          <RevenueChart data={metrics.revenueByDay} />
+          <TopCallHours data={metrics.topCallHours} totalCalls={metrics.totalCalls} />
         </div>
 
-        {/* Bottom Row: Peak Hours + SMS Breakdown */}
+        {/* Bottom Row: SMS Breakdown */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
-          <TopCallHours data={metrics.topCallHours} totalCalls={metrics.totalCalls} />
           <SMSBreakdown totalSMS={metrics.smsSent} breakdown={metrics.smsBreakdown} />
         </div>
 
@@ -361,7 +327,7 @@ function DashboardContent({ clientSlug }: { clientSlug: string }) {
             <span className="text-[11px] text-white/15">AI Voice Agent Revenue Recovery</span>
           </div>
           <span className="text-[10px] text-white/10">
-            Live data from GoHighLevel
+            Billing data from centralized database
           </span>
         </motion.footer>
       </div>

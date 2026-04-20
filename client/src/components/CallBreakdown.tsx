@@ -23,7 +23,6 @@ export default function CallBreakdown({ metrics }: CallBreakdownProps) {
   const data = [
     { name: "Answered", value: metrics.answeredCalls },
     { name: "Missed", value: metrics.missedCalls },
-    { name: "Voicemail", value: metrics.voicemailCalls },
   ];
 
   const total = metrics.totalCalls;

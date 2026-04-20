@@ -29,15 +29,10 @@ export interface ClientConfig {
 }
 
 export interface DashboardMetrics {
+  // Call metrics (from GHL)
   totalCalls: number;
   answeredCalls: number;
   missedCalls: number;
-  voicemailCalls: number;
-  answerRate: number;
-  appointmentsBooked: number;
-  appointmentsCompleted: number;
-  appointmentsCancelled: number;
-  estimatedRevenue: number;
   avgCallDuration: number; // seconds
   smsSent: number;
   smsBreakdown: {
@@ -50,7 +45,11 @@ export interface DashboardMetrics {
   };
   topCallHours: { hour: number; count: number }[];
   callsByDay: { date: string; total: number; answered: number; missed: number }[];
-  revenueByDay: { date: string; revenue: number }[];
+
+  // Billing metrics (from Postgres charges table)
+  totalAppointmentsBooked: number;
+  currentUnbilledAppointments: number;
+  totalCurrentBill: number;
 }
 
 export interface DashboardData {
